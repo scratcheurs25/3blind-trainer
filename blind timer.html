@@ -11,28 +11,22 @@
 </head>
 <body>
   <h1>Blind Memo Trainer</h1>
-
   <p id="scramble">Scramble: ...</p>
-
   <div id="timer">00:00.00</div>
   <button id="startStopBtn" onclick="toggleTimer()">Start Memo</button>
-
   <div id="memo">
     <label>Arêtes: <input id="edge" placeholder="edge letters"></label><br>
     <label>Coins: <input id="corner" placeholder="corner letters"></label><br>
     <button onclick="sendVerif()">Envoyer Résultat</button>
   </div>
-
   <script>
     let start, interval, running = false;
-
     // Chrono format
     function formatTime(ms) {
       let sec = Math.floor(ms / 1000);
       let centi = Math.floor((ms % 1000) / 10);
       return `${String(sec).padStart(2,"0")}:${String(centi).padStart(2,"0")}`;
     }
-
     // Start/Stop toggle
     function toggleTimer() {
       if (!running) {
@@ -56,7 +50,6 @@
         running = false;
       }
     }
-
     // API: obtenir scramble
     function getScramble() {
       fetch("http://127.0.0.1:5000/gen")
@@ -85,7 +78,6 @@
           document.getElementById("startStopBtn").textContent = "Start Memo";
         });
     }
-
     // API: envoyer mémo
     function sendVerif() {
       fetch("http://127.0.0.1:5000/verif", {
@@ -103,7 +95,6 @@
         getScramble();
       });
     }
-
     // Au chargement → scramble direct
     window.onload = getScramble;
   </script>
