@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Blind Memo Timer</title>
+  <style>
+    #scramble { font-size: 1.2em; margin: 10px 0; }
+    #timer { font-size: 2em; margin: 10px 0; }
+    #memo { display: none; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <h1>Blind Memo Trainer</h1>
+
+  <p id="scramble">Scramble: ...</p>
+
+  <div id="timer">00:00.00</div>
+  <button id="startStopBtn" onclick="toggleTimer()">Start Memo</button>
+
+  <div id="memo">
+    <label>Arêtes: <input id="edge" placeholder="edge letters"></label><br>
+    <label>Coins: <input id="corner" placeholder="corner letters"></label><br>
+    <button onclick="sendVerif()">Envoyer Résultat</button>
+  </div>
+
+  <script>
+    let start, interval, running = false;
+
+    // Chrono format
+    function formatTime(ms) {
+      let sec = Math.floor(ms / 1000);
+      let centi = Math.floor((ms % 1000) / 10);
+      return `${String(sec).padStart(2,"0")}:${String(centi).padStart(2,"0")}`;
+    }
+
+    // Start/Stop toggle
+    function toggleTimer() {
+      if (!running) {
+        // Start
+        start = Date.now();
+        interval = setInterval(() => {
+          let elapsed = Date.now() - start;
+          document.getElementById("timer").textContent = formatTime(elapsed);
+        }, 50);
+        document.getElementById("scramble").style.display = "none";
+        document.getElementById("memo").style.display = "none";
+        document.getElementById("startStopBtn").textContent = "Stop Memo";
+        running = true;
+      } else {
+        // Stop
+        clearInterval(interval);
+        document.getElementById("scramble").style.display = "block";
+        document.getElementById("memo").style.display = "block";
+        // retirer le bouton Start Memo
+        document.getElementById("startStopBtn").style.display = "none";
+        running = false;
+      }
+    }
+
+    // API: obtenir scramble
+    function getScramble() {
+      fetch("http://127.0.0.1:5000/gen")
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById("scramble").textContent = "Scramble: " + data.scramble;
+          document.getElementById("memo").style.display = "none";
+          document.getElementById("edge").value = "";
+          document.getElementById("corner").value = "";
+          // réafficher le bouton Start Memo pour un nouveau tour
+          document.getElementById("startStopBtn").style.display = "inline-block";
+          document.getElementById("startStopBtn").textContent = "Start Memo";
+          document.getElementById("timer").textContent = "00:00.00";
+        });
+    }
+    function debugScramble() {
+      fetch("http://127.0.0.1:5000/debug")
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById("scramble").textContent = "Scramble: " + data.scramble;
+          document.getElementById("memo").style.display = "none";
+          document.getElementById("edge").value = "";
+          document.getElementById("corner").value = "";
+          // réafficher le bouton Start Memo pour un nouveau tour
+          document.getElementById("startStopBtn").style.display = "inline-block";
+          document.getElementById("startStopBtn").textContent = "Start Memo";
+        });
+    }
+
+    // API: envoyer mémo
+    function sendVerif() {
+      fetch("http://127.0.0.1:5000/verif", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          edge: document.getElementById("edge").value,
+          corner: document.getElementById("corner").value
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        alert(data.solved ? "Cube résolu ✅" : "Cube non résolu ❌");
+        // recommencer avec nouveau scramble
+        getScramble();
+      });
+    }
+
+    // Au chargement → scramble direct
+    window.onload = getScramble;
+  </script>
+</body>
+</html>
